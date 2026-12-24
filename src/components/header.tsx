@@ -27,6 +27,13 @@ export function Header() {
           )}
           {loggedIn === false && (
             <>
+              {/* Smaller screens have no room for it. The login popup has the same button. */}
+              <button
+                onClick={() => openAuth("organizer")}
+                className="hidden cursor-pointer rounded-full px-3 py-2 text-muted transition-colors hover:text-foreground lg:block"
+              >
+                I&apos;m an event organizer
+              </button>
               <button
                 onClick={() => openAuth("login")}
                 className="cursor-pointer rounded-full px-3 py-2 text-muted transition-colors hover:text-foreground"

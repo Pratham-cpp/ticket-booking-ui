@@ -30,6 +30,13 @@ export function EventResults({
   empty: ReactNode;
 }) {
   const path = usePathname();
+  const params = useSearchParams();
+  // Keeps the rest of the URL, such as which list is open.
+  const pageUrl = (page: number) => {
+    const next = new URLSearchParams(params);
+    next.set("page", String(page));
+    return `${path}?${next}`;
+  };
 
   if (state.error) {
     return (
@@ -56,7 +63,7 @@ export function EventResults({
   if (state.data.items.length === 0) {
     return (
       <Message title="Nothing on this page" text="There are fewer events than that.">
-        <Link href={path} className={BUTTON}>
+        <Link href={pageUrl(1)} className={BUTTON}>
           Go to the first page
         </Link>
       </Message>
@@ -71,11 +78,11 @@ export function EventResults({
       </ul>
       {lastPage > 1 && (
         <nav aria-label="Pages" className="mt-10 flex items-center justify-center gap-4 text-sm">
-          <PageLink href={`${path}?page=${page - 1}`} show={page > 1} label="Previous" />
+          <PageLink href={pageUrl(page - 1)} show={page > 1} label="Previous" />
           <span className="text-muted">
             {page} of {lastPage}
           </span>
-          <PageLink href={`${path}?page=${page + 1}`} show={page < lastPage} label="Next" />
+          <PageLink href={pageUrl(page + 1)} show={page < lastPage} label="Next" />
         </nav>
       )}
     </>

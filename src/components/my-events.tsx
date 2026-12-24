@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { authApi, getRole, useLoginId, type Role } from "@/lib/session";
 import type { Event, Page } from "@/lib/api";
@@ -8,20 +9,22 @@ import { useLoad } from "@/lib/use-load";
 import { EventResults, EventSkeletons, PAGE_SIZE, usePageNumber } from "./event-results";
 import { BUTTON, LoginMessage, Message } from "./message";
 
-const TEXT = {
-  ADMIN: {
+const LISTS = {
+  hosted: {
+    tab: "Hosting",
     title: "Events you're hosting",
     empty: "You're not hosting anything yet",
     hint: "Events you create will show up here until they start.",
   },
-  USER: {
+  booked: {
+    tab: "Going to",
     title: "Events you're going to",
     empty: "No plans yet",
     hint: "Book seats for an event and it will show up here.",
   },
 };
 
-/** For admins, the events they host. For everyone else, the events they have booked. */
+/** The events someone has booked. Admins are the organizers, so they also get the events they host. */
 export function MyEvents() {
   const loginId = useLoginId();
 
@@ -35,18 +38,20 @@ export function MyEvents() {
 
 function Mine() {
   const page = usePageNumber();
+  const wantsBooked = useSearchParams().get("list") === "booked";
   const [role, setRole] = useState<Role>();
   const load = useCallback(
     async (signal: AbortSignal) => {
       const role = await getRole();
       setRole(role);
-      const list = role === "ADMIN" ? "hosted" : "booked";
+      const list = role === "ADMIN" && !wantsBooked ? "hosted" : "booked";
       return authApi<Page<Event>>(`/events/${list}?page=${page - 1}&size=${PAGE_SIZE}`, { signal });
     },
-    [page],
+    [page, wantsBooked],
   );
   const state = useLoad(load);
-  const text = TEXT[role ?? "USER"];
+  const current = role === "ADMIN" && !wantsBooked ? "hosted" : "booked";
+  const text = LISTS[current];
 
   return (
     <>
@@ -60,12 +65,30 @@ function Mine() {
           </Link>
         )}
       </div>
+      {role === "ADMIN" && (
+        <nav aria-label="Your events" className="mb-6 flex gap-2 text-sm font-medium">
+          {(["hosted", "booked"] as const).map((list) => (
+            <Link
+              key={list}
+              href={list === "hosted" ? "/my-events" : "/my-events?list=booked"}
+              aria-current={list === current ? "page" : undefined}
+              className={`rounded-full border px-4 py-2 transition-colors ${
+                list === current
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-line bg-surface text-muted hover:text-foreground"
+              }`}
+            >
+              {LISTS[list].tab}
+            </Link>
+          ))}
+        </nav>
+      )}
       <EventResults
         state={state}
         page={page}
         empty={
           <Message title={text.empty} text={text.hint}>
-            {role === "USER" && (
+            {current === "booked" && (
               <Link href="/" className={BUTTON}>
                 Explore events
               </Link>

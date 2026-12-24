@@ -22,12 +22,12 @@ export function CreateEvent() {
   const loginId = useLoginId();
 
   if (loginId === null) return <PageSkeleton />;
-  if (loginId === 0) return <LoginMessage title="Log in to create events" text="Only admins can create events." />;
-  return <AdminsOnly key={loginId} />;
+  if (loginId === 0) return <LoginMessage title="Log in to create events" text="Only organizers can create events." />;
+  return <OrganizersOnly key={loginId} />;
 }
 
 /** Keeps other users from filling in a form for nothing. The API checks the role again. */
-function AdminsOnly() {
+function OrganizersOnly() {
   const { data: role, error, slow, retry } = useLoad(getRole);
 
   if (error) {
@@ -40,7 +40,13 @@ function AdminsOnly() {
     );
   }
   if (!role) return <PageSkeleton slow={slow} />;
-  if (role !== "ADMIN") return <Message title="Admins only" text="Your account can't create events." />;
+  if (role !== "ADMIN")
+    return (
+      <Message
+        title="Organizers only"
+        text="Your account can't host events yet. Ask the owner of this site for access."
+      />
+    );
   return <EventForm />;
 }
 
