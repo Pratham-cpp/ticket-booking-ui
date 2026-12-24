@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { api, ApiError } from "@/lib/api";
 import { posterBackground } from "@/lib/event-style";
 import { login } from "@/lib/session";
+import { FIELD } from "./message";
 
 type Mode = "login" | "signup";
 
@@ -36,7 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isOpen) dialog.current?.showModal();
   }, [isOpen]);
 
-  const close = () => dialog.current?.close();
+  const close = () => {
+    dialog.current?.close();
+    setMode(null);
+  };
 
   return (
     <AuthContext value={setMode}>
@@ -44,7 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       <dialog
         ref={dialog}
         aria-labelledby="auth-heading"
-        onClose={() => setMode(null)}
+        // For Escape. This event can arrive late, when the popup is already open again.
+        onClose={(event) => !event.currentTarget.open && setMode(null)}
         // The popup's content covers the dialog, so a click on the dialog itself is outside it.
         onClick={(event) => event.target === event.currentTarget && close()}
         className="m-auto w-[calc(100%-2rem)] max-w-3xl animate-rise overflow-hidden rounded-3xl border border-line bg-surface text-foreground backdrop:bg-black/60 backdrop:backdrop-blur-sm"
@@ -78,9 +83,6 @@ function AuthPanel({ mode, onSwitch, onClose }: { mode: Mode; onSwitch: (mode: M
       setBusy(false);
     }
   }
-
-  const field =
-    "mt-1.5 block w-full rounded-xl border border-line bg-background px-4 py-3 transition-colors focus:border-accent";
 
   return (
     <div className="relative grid md:grid-cols-2">
@@ -120,7 +122,7 @@ function AuthPanel({ mode, onSwitch, onClose }: { mode: Mode; onSwitch: (mode: M
               autoFocus
               required
               maxLength={254}
-              className={field}
+              className={FIELD}
             />
           </label>
           <label className="block text-sm font-medium">
@@ -133,7 +135,7 @@ function AuthPanel({ mode, onSwitch, onClose }: { mode: Mode; onSwitch: (mode: M
               minLength={mode === "signup" ? 8 : undefined}
               maxLength={72}
               aria-describedby={mode === "signup" ? "password-hint" : undefined}
-              className={field}
+              className={FIELD}
             />
           </label>
           {mode === "signup" && (

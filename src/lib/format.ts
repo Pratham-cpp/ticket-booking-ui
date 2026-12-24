@@ -1,7 +1,8 @@
 import type { Event } from "./api";
 
+/** Gives a dash for an event that has no start time yet, which is one still being created. */
 export const formatStart = (event: Event, options: Intl.DateTimeFormatOptions) =>
-  new Date(event.starts_at).toLocaleString("en-IN", options);
+  event.starts_at ? new Date(event.starts_at).toLocaleString("en-IN", options) : "–";
 
 const rupees = new Intl.NumberFormat("en-IN", {
   style: "currency",

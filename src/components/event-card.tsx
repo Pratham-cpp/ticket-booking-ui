@@ -13,40 +13,48 @@ export function EventCard({ event, index }: { event: Event; index: number }) {
         href={`/events/${event.id}`}
         className="group block h-full overflow-hidden rounded-2xl border border-line bg-surface transition-transform duration-300 ease-out hover:-translate-y-1"
       >
-        <div
-          className="relative flex aspect-square items-center justify-center"
-          style={{ background: posterBackground(event.icon_code) }}
-        >
-          <time
-            dateTime={event.starts_at}
-            className="absolute top-3 left-3 rounded-xl bg-white/95 px-2.5 py-1.5 text-center leading-none text-[#1b1418]"
-          >
-            <span className="block font-display text-lg font-bold">{format(event, { day: "numeric" })}</span>
-            <span className="mt-0.5 block text-xs">{format(event, { month: "short" })}</span>
-          </time>
-          <Image
-            src={EVENT_STYLE[event.icon_code].image}
-            alt=""
-            width={256}
-            height={256}
-            // The first row is on screen straight away. The rest load as the user scrolls.
-            loading={index < 4 ? "eager" : "lazy"}
-            className="mt-6 w-1/2 drop-shadow-xl transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:rotate-6"
-          />
-        </div>
-        <div className="ticket-tear p-3 sm:p-4">
-          <h3 className="font-display font-semibold leading-snug wrap-break-word sm:text-lg">{event.name}</h3>
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-muted sm:text-sm">
-            <MapPin aria-hidden size={14} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 wrap-break-word">{event.venue}</span>
-          </p>
-          <p className="mt-1 flex items-start gap-1.5 text-xs text-muted sm:text-sm">
-            <Clock aria-hidden size={14} className="mt-0.5 shrink-0" />
-            {format(event, { weekday: "short", hour: "numeric", minute: "2-digit" })}
-          </p>
-        </div>
+        <TicketFace event={event} eager={index < 4} />
       </Link>
     </li>
+  );
+}
+
+export function TicketFace({ event, eager }: { event: Event; eager: boolean }) {
+  return (
+    <>
+      <div
+        className="relative flex aspect-square items-center justify-center"
+        style={{ background: posterBackground(event.icon_code) }}
+      >
+        <time
+          dateTime={event.starts_at}
+          className="absolute top-3 left-3 rounded-xl bg-white/95 px-2.5 py-1.5 text-center leading-none text-[#1b1418]"
+        >
+          <span className="block font-display text-lg font-bold">{format(event, { day: "numeric" })}</span>
+          <span className="mt-0.5 block text-xs">{format(event, { month: "short" })}</span>
+        </time>
+        <Image
+          src={EVENT_STYLE[event.icon_code].image}
+          alt=""
+          width={256}
+          height={256}
+          // The first row is on screen straight away. The rest load as the user scrolls.
+          loading={eager ? "eager" : "lazy"}
+          className="mt-6 w-1/2 drop-shadow-xl transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:rotate-6"
+        />
+      </div>
+      <div className="ticket-tear p-3 sm:p-4">
+        <h3 className="font-display font-semibold leading-snug wrap-break-word sm:text-lg">{event.name}</h3>
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-muted sm:text-sm">
+          <MapPin aria-hidden size={14} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 wrap-break-word">{event.venue}</span>
+        </p>
+        <p className="mt-1 flex items-start gap-1.5 text-xs text-muted sm:text-sm">
+          <Clock aria-hidden size={14} className="mt-0.5 shrink-0" />
+          {format(event, { weekday: "short", hour: "numeric", minute: "2-digit" })}
+        </p>
+      </div>
+    </>
   );
 }
 

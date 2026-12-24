@@ -50,17 +50,26 @@ function Mine() {
 
   return (
     <>
-      <h1 className="mb-5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-        {role ? text.title : "My events"}
-      </h1>
+      <div className="mb-5 flex min-h-10 items-center justify-between gap-4">
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          {role ? text.title : "My events"}
+        </h1>
+        {role === "ADMIN" && (
+          <Link href="/my-events/new" className={`${BUTTON} shrink-0`}>
+            Create event
+          </Link>
+        )}
+      </div>
       <EventResults
         state={state}
         page={page}
         empty={
           <Message title={text.empty} text={text.hint}>
-            <Link href="/" className={BUTTON}>
-              Explore events
-            </Link>
+            {role === "USER" && (
+              <Link href="/" className={BUTTON}>
+                Explore events
+              </Link>
+            )}
           </Message>
         }
       />

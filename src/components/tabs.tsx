@@ -23,7 +23,7 @@ export function Tabs() {
 const CurrentTabBar = () => <TabBar path={usePathname()} />;
 
 function TabBar({ path }: { path: string }) {
-  const active = TABS.findIndex((tab) => tab.href === path);
+  const active = TABS.findIndex(({ href }) => path === href || path.startsWith(`${href}/`));
 
   return (
     <nav
