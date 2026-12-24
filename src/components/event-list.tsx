@@ -4,7 +4,8 @@ import { useCallback } from "react";
 import { api, type Event, type Page } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { Spotlight } from "./event-card";
-import { EventResults, Message, PAGE_SIZE, usePageNumber } from "./event-results";
+import { EventResults, PAGE_SIZE, usePageNumber } from "./event-results";
+import { Message } from "./message";
 
 export function EventList() {
   const page = usePageNumber();

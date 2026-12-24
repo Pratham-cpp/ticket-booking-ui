@@ -3,9 +3,11 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { logout, useLoggedIn } from "@/lib/session";
+import { useOpenAuth } from "./auth-dialog";
 
 export function Header() {
   const loggedIn = useLoggedIn();
+  const openAuth = useOpenAuth();
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-background/80 backdrop-blur-md">
@@ -25,15 +27,18 @@ export function Header() {
           )}
           {loggedIn === false && (
             <>
-              <Link href="/login" className="rounded-full px-3 py-2 text-muted transition-colors hover:text-foreground">
+              <button
+                onClick={() => openAuth("login")}
+                className="cursor-pointer rounded-full px-3 py-2 text-muted transition-colors hover:text-foreground"
+              >
                 Log in
-              </Link>
-              <Link
-                href="/signup"
-                className="rounded-full bg-accent px-4 py-2 text-on-accent transition-transform active:scale-95"
+              </button>
+              <button
+                onClick={() => openAuth("signup")}
+                className="cursor-pointer rounded-full bg-accent px-4 py-2 text-on-accent transition-transform active:scale-95"
               >
                 Sign up
-              </Link>
+              </button>
             </>
           )}
         </div>

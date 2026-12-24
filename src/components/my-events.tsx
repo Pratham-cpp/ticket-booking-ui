@@ -5,7 +5,8 @@ import { useCallback, useState } from "react";
 import { authApi, getRole, useLoginId, type Role } from "@/lib/session";
 import type { Event, Page } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
-import { BUTTON, EventResults, EventSkeletons, Message, PAGE_SIZE, usePageNumber } from "./event-results";
+import { EventResults, EventSkeletons, PAGE_SIZE, usePageNumber } from "./event-results";
+import { BUTTON, LoginMessage, Message } from "./message";
 
 const TEXT = {
   ADMIN: {
@@ -26,13 +27,7 @@ export function MyEvents() {
 
   if (loginId === null) return <EventSkeletons />;
   if (loginId === 0) {
-    return (
-      <Message title="Your events live here" text="Log in to see the events you've booked or are hosting.">
-        <Link href="/login" className={BUTTON}>
-          Log in
-        </Link>
-      </Message>
-    );
+    return <LoginMessage title="Your events live here" text="Log in to see the events you've booked or are hosting." />;
   }
   // The key starts this part again after a new login, so nobody sees the last person's events.
   return <Mine key={loginId} />;

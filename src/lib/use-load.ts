@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const REFRESH_MS = 15_000;
 
 type Load<T> = (signal: AbortSignal) => Promise<T>;
 type Result<T> = { load: Load<T>; attempt: number; data?: T; error?: string };
@@ -30,5 +32,22 @@ export function useLoad<T>(load: Load<T>) {
 
   // A result from an earlier request, such as the previous page, is out of date.
   const current = result?.load === load && result.attempt === attempt ? result : undefined;
-  return { data: current?.data, error: current?.error, slow, retry: () => setAttempt(attempt + 1) };
+  /** Loads again in the background. The old data stays on screen, also if this fails. */
+  const refresh = useCallback(async () => {
+    const data = await load(new AbortController().signal).catch(() => undefined);
+    if (data !== undefined)
+      setResult((latest) => (latest?.load === load ? { ...latest, data, error: undefined } : latest));
+  }, [load]);
+
+  return { data: current?.data, error: current?.error, slow, retry: () => setAttempt(attempt + 1), refresh };
+}
+
+/** Refreshes every 15 seconds, but not in a tab that nobody is looking at. */
+export function useAutoRefresh(refresh: () => void) {
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [refresh]);
 }

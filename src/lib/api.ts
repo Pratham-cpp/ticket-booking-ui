@@ -1,6 +1,5 @@
 /** The API's data shapes, as described in its OpenAPI docs. */
-export type EventIcon =
-  | "MUSIC" | "THEATRE" | "COMEDY" | "SPORTS" | "MOVIE" | "CONFERENCE" | "FESTIVAL" | "OTHER";
+export type EventIcon = "MUSIC" | "THEATRE" | "COMEDY" | "SPORTS" | "MOVIE" | "CONFERENCE" | "FESTIVAL" | "OTHER";
 
 export type Event = {
   id: number;
@@ -11,6 +10,18 @@ export type Event = {
 };
 
 export type Page<T> = { items: T[]; page: number; size: number; total_count: number };
+
+export type Seat = { id: number; label: string; price_paise: number; status: "AVAILABLE" | "HELD" | "BOOKED" };
+
+export type Booking = {
+  id: number;
+  event_id: number;
+  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED";
+  total_paise: number;
+  /** Seconds left to pay, by the server's clock. */
+  expires_in: number;
+  seats: { id: number; label: string; price_paise: number }[];
+};
 
 /** An answer from the API that is not a success. A status of 0 means it could not be reached. */
 export class ApiError extends Error {

@@ -3,6 +3,7 @@
 import { Compass, Ticket } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 const TABS = [
   { href: "/", label: "Explore", Icon: Compass },
@@ -11,7 +12,17 @@ const TABS = [
 
 /** In the middle of the header on a computer, and within reach of the thumb on a phone. */
 export function Tabs() {
-  const path = usePathname();
+  // The address of a page such as /events/5 isn't known when it is built, so no tab is marked until it is.
+  return (
+    <Suspense fallback={<TabBar path="" />}>
+      <CurrentTabBar />
+    </Suspense>
+  );
+}
+
+const CurrentTabBar = () => <TabBar path={usePathname()} />;
+
+function TabBar({ path }: { path: string }) {
   const active = TABS.findIndex((tab) => tab.href === path);
 
   return (
