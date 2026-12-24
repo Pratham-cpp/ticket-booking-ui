@@ -33,3 +33,9 @@ npm run build
 - JavaScript on the page can read `localStorage`, so a script injected into the site could steal the refresh token.
   An `HttpOnly` cookie would prevent that, but the UI and API are on different sites, and browsers increasingly
   block cookies between sites.
+
+## Icons
+
+The event pictures in `public/icons` are from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
+(MIT licence, kept beside them). The API sends only a code such as `MUSIC`, and `src/lib/event-style.ts` chooses the
+picture and colours for it. The small line icons are from [Lucide](https://lucide.dev) (ISC licence).

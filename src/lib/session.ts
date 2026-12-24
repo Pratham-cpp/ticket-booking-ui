@@ -3,12 +3,15 @@ import { api, ApiError } from "./api";
 
 type Tokens = { access_token: string; expires_in: number; refresh_token: string };
 
+export type Role = "USER" | "ADMIN";
+
 const KEY = "refresh_token";
 
 // The access token lives only in memory, so it is gone after a reload. The refresh token is
 // kept in localStorage, so that a reload doesn't log the user out.
 let access: { token: string; expiresAt: number } | null = null;
 let refreshing: Promise<string> | null = null;
+let logins = 1; // Goes up when someone logs in, here or in another tab.
 const listeners = new Set<() => void>();
 
 function save(tokens: Tokens) {
@@ -25,7 +28,9 @@ function clear() {
 }
 
 export async function login(email: string, password: string) {
-  save(await api<Tokens>("/auth/login", { method: "POST", body: { email, password } }));
+  const tokens = await api<Tokens>("/auth/login", { method: "POST", body: { email, password } });
+  logins++;
+  save(tokens);
 }
 
 export async function logout() {
@@ -65,12 +70,25 @@ async function swapRefreshToken(): Promise<string> {
   });
 }
 
+async function accessToken(): Promise<string> {
+  return access && access.expiresAt > Date.now() ? access.token : refresh();
+}
+
+/**
+ * Reads the role from the access token, to choose what to show. It protects nothing: the
+ * API checks the token's signature and the role itself on every request.
+ */
+export async function getRole(): Promise<Role> {
+  const payload = (await accessToken()).split(".")[1];
+  return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))).role;
+}
+
 /** Like api, but as the logged-in user. Gets a new access token first when it is needed. */
 export async function authApi<T>(path: string, options: Parameters<typeof api>[1] = {}): Promise<T> {
   const send = (token: string) =>
     api<T>(path, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` } });
 
-  const token = access && access.expiresAt > Date.now() ? access.token : await refresh();
+  const token = await accessToken();
   try {
     return await send(token);
   } catch (error) {
@@ -84,6 +102,7 @@ function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== KEY && event.key !== null) return;
     access = null;
+    if (event.oldValue === null) logins++;
     listener();
   };
   listeners.add(listener);
@@ -94,11 +113,16 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Whether someone is logged in. Null while the page is loading and that isn't known yet. */
-export function useLoggedIn(): boolean | null {
-  return useSyncExternalStore<boolean | null>(
+/** A different number for each login, or 0 when logged out. Null while that isn't known yet. */
+export function useLoginId(): number | null {
+  return useSyncExternalStore<number | null>(
     subscribe,
-    () => localStorage.getItem(KEY) !== null,
+    () => (localStorage.getItem(KEY) === null ? 0 : logins),
     () => null,
   );
+}
+
+export function useLoggedIn(): boolean | null {
+  const id = useLoginId();
+  return id === null ? null : id > 0;
 }

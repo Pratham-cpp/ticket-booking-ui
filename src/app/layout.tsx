@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 import { Header } from "@/components/header";
+import { Tabs } from "@/components/tabs";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Ticket Booking", template: "%s | Ticket Booking" },
@@ -12,10 +14,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} antialiased`}>
+    <html lang="en" className={`${geist.variable} ${bricolage.variable} antialiased`}>
       <body className="font-sans">
         <Header />
-        <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">{children}</main>
+        <Tabs />
+        {/* The space at the bottom keeps the phone's tab bar from covering anything. */}
+        <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-10 sm:pb-16">{children}</main>
       </body>
     </html>
   );
