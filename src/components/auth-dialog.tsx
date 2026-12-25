@@ -4,7 +4,7 @@ import { CalendarPlus, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { posterBackground } from "@/lib/event-style";
 import { getRole, login } from "@/lib/session";
 import { BUTTON, FIELD } from "./message";
@@ -93,8 +93,7 @@ function AuthPanel({ mode, onSwitch, onClose }: { mode: Mode; onSwitch: (mode: M
       }
       onClose();
     } catch (cause) {
-      const invalid = cause instanceof ApiError && cause.status === 400;
-      setError(invalid ? "Check your email address and password." : (cause as Error).message);
+      setError((cause as Error).message);
       setBusy(false);
     }
   }

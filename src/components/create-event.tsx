@@ -57,8 +57,12 @@ function EventForm() {
   // Unlike state, this changes at once, so even two clicks in the same instant create one event.
   const sending = useRef(false);
   const [error, setError] = useState("");
+  // Sent with every try for the same details, so the API creates the event only once.
+  const key = useRef("");
+
   function change(part: Partial<typeof EMPTY>) {
     setDraft({ ...draft, ...part });
+    key.current = "";
     setError("");
   }
 
@@ -74,9 +78,11 @@ function EventForm() {
     sending.current = true;
     setBusy(true);
     setError("");
+    key.current ||= crypto.randomUUID();
     try {
       const created = await authApi<Event>("/events", {
         method: "POST",
+        headers: { "Idempotency-Key": key.current },
         body: {
           name: draft.name.trim(),
           venue: draft.venue.trim(),
@@ -87,14 +93,15 @@ function EventForm() {
       });
       // Next.js keeps this page in memory, so empty it for the next event.
       setDraft(EMPTY);
+      key.current = "";
       router.push(`/events/${created.id}`);
     } catch (cause) {
       const { status, message } = cause as ApiError;
       if (status === 0) {
-        // The request may have arrived even though the answer didn't.
-        setError("The server didn't answer. Check My events before trying again, because the event may exist already.");
+        // The request may have arrived even though the answer didn't. The key makes a second try safe.
+        setError("The server didn't answer. Press Create event again. It won't be created twice.");
       } else {
-        setError(status === 400 ? "The server didn't accept these details. Check them and try again." : message);
+        setError(message);
       }
     } finally {
       sending.current = false;

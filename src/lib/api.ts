@@ -33,6 +33,19 @@ export class ApiError extends Error {
   }
 }
 
+type Problem = { detail?: string; errors?: { field: string; message: string }[] };
+
+/** Turns the API's error into a sentence for people, such as "Seat count must be at least 1." */
+export function describeProblem(problem?: Problem): string {
+  if (!problem?.errors?.length) return problem?.detail ?? "Something went wrong. Please try again.";
+  return problem.errors
+    .map(({ field, message }) => {
+      const name = field.split(".").at(-1)!.replaceAll("_", " ");
+      return `${name[0].toUpperCase()}${name.slice(1)} ${message}.`;
+    })
+    .join(" ");
+}
+
 type Options = {
   method?: "GET" | "POST";
   body?: unknown;
@@ -56,7 +69,7 @@ export async function api<T>(path: string, { method = "GET", body, headers, sign
   }
   const data = await response.json().catch(() => undefined);
   if (!response.ok) {
-    throw new ApiError(response.status, data?.detail ?? "Something went wrong. Please try again.");
+    throw new ApiError(response.status, describeProblem(data));
   }
   return data as T;
 }
